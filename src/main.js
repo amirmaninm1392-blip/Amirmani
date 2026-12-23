@@ -7,11 +7,11 @@ scene.fog = new THREE.Fog(0x050817, 18, 75);
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.08, 220);
 camera.position.set(0, 1.7, 12);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.2;
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -22,14 +22,14 @@ document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0x8097cb, 0x171323, 1.2));
 const moon = new THREE.DirectionalLight(0x9aafff, 1.5);
-moon.position.set(-8, 15, 5); moon.castShadow=true; moon.shadow.mapSize.set(4096,4096); scene.add(moon);
+moon.position.set(-8, 15, 5); moon.castShadow=true; moon.shadow.mapSize.set(2048,2048); scene.add(moon);
 
 function surfaceTexture(base, accent, floor=false) {
- const c=document.createElement('canvas'); c.width=512; c.height=512;
- const g=c.getContext('2d'); g.fillStyle=base; g.fillRect(0,0,512,512);
- for(let i=0;i<12000;i++){g.globalAlpha=.025+Math.random()*.06;g.fillStyle=Math.random()>.5?accent:'#000';g.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3);}
+ const c=document.createElement('canvas'); c.width=1024; c.height=1024;
+ const g=c.getContext('2d'); g.fillStyle=base; g.fillRect(0,0,1024,1024);
+ for(let i=0;i<26000;i++){g.globalAlpha=.025+Math.random()*.06;g.fillStyle=Math.random()>.5?accent:'#000';g.fillRect(Math.random()*1024,Math.random()*512,1+Math.random()*3,1+Math.random()*3);}
  g.globalAlpha=.18;g.strokeStyle=accent;g.lineWidth=2;
- if(floor){for(let i=0;i<=512;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,512);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(512,i);g.stroke();}}
+ if(floor){for(let i=0;i<=1024;i+=128){g.beginPath();g.moveTo(i,0);g.lineTo(i,1024);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(1024,i);g.stroke();}}
  g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
 }
 const wallTexture=surfaceTexture('#777b89','#c4c9d2');
@@ -83,8 +83,18 @@ scene.add(dustPoints);
 
 // Stairwell and second floor landing
 cube(0,2,-59,14,.4,12,floorMat); cube(0,4.2,-59,14,.3,12,dark);
-for(let i=0;i<9;i++) cube(3, .25+i*.38, -54-i*.65, 4,.35,.7,trim);
-cube(0,3.8,-64,14,.3,8,wall); light(0,3.4,-61,0xffc46a,1.4,10);
+// A continuous, wide ramp replaces the narrow stair collision trap.
+const ramp = new THREE.Mesh(new THREE.BoxGeometry(14,.22,8.35), floorMat);
+ramp.position.set(0,1.1,-56.5);
+ramp.rotation.x = Math.atan2(2.2,8);
+ramp.receiveShadow = true; ramp.castShadow = true; scene.add(ramp);
+// Safe low handrails along the ramp edges.
+for (const side of [-1,1]) {
+  cube(side*6.45,1.45,-56.5,.18,1.0,8.4,metal);
+  cube(side*6.45,2.0,-56.5,.24,.12,8.4,trim);
+}
+cube(0,2.0,-74.5,14,.4,29,floorMat);
+light(0,3.4,-61,0xffc46a,1.8,12);
 
 // Classroom at second floor
 cube(0,2.2,-73,14,.4,12,floorMat); cube(-7,4.2,-73,.4,4,12,wall); cube(7,4.2,-73,.4,4,12,wall); cube(0,6.2,-73,14,.3,12,dark);
