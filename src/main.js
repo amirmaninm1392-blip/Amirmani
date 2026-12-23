@@ -164,12 +164,11 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-
  const nextZ=oldZ+(dir.z*state.forward+right.z*state.side)*speed*dt;
  let x=THREE.MathUtils.clamp(nextX,-6.25,6.25), z=THREE.MathUtils.clamp(nextZ,-89,14);
  if(z < -17.9 && z > -19.2 && Math.abs(x)>2.35) z=oldZ;
- const stairZone=z < -52.7 && z > -60.4 && x > .7 && x < 5.3;
- if(z < -52.7 && z > -60.4 && !stairZone) { x=oldX; z=oldZ; }
+
  if(z < -66.65 && z > -67.35 && Math.abs(x)>1.35 && z<oldZ) z=oldZ;
  camera.position.x=x; camera.position.z=z;
- let floorY=0;
- if(z < -53.0 && z > -60.0 && x > .7 && x < 5.3){const progress=THREE.MathUtils.clamp((-z-53.0)/7.0,0,1);floorY=2.2*progress;} else if(z <= -59.6) floorY=2.2;
+ // Smoothly follow the full-width ramp; the upper floor stays level at 2.2m.
+ let floorY = 2.2 * THREE.MathUtils.clamp((-z - 52.5) / 8.0, 0, 1);
  camera.position.y=1.7+floorY;camera.rotation.order='YXZ';camera.rotation.y=state.yaw;camera.rotation.x=state.pitch;}
  beams.forEach((b,i)=>{b.position.x=Math.sin(now*.001+i*2)*4; b.intensity=4.2+Math.sin(now*.004+i)*1.3;});renderer.render(scene,camera);}
 requestAnimationFrame(animate);
