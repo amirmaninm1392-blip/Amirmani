@@ -4,10 +4,14 @@ import './style.css';
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050817);
 scene.fog = new THREE.Fog(0x050817, 18, 75);
-const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 150);
+const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.08, 220);
 camera.position.set(0, 1.7, 12);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -18,9 +22,24 @@ document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0x8097cb, 0x171323, 1.2));
 const moon = new THREE.DirectionalLight(0x9aafff, 1.5);
-moon.position.set(-8, 15, 5); moon.castShadow=true; moon.shadow.mapSize.set(2048,2048); scene.add(moon);
+moon.position.set(-8, 15, 5); moon.castShadow=true; moon.shadow.mapSize.set(4096,4096); scene.add(moon);
 
-const mat = (color, roughness=.8, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
+function surfaceTexture(base, accent, floor=false) {
+ const c=document.createElement('canvas'); c.width=512; c.height=512;
+ const g=c.getContext('2d'); g.fillStyle=base; g.fillRect(0,0,512,512);
+ for(let i=0;i<12000;i++){g.globalAlpha=.025+Math.random()*.06;g.fillStyle=Math.random()>.5?accent:'#000';g.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3);}
+ g.globalAlpha=.18;g.strokeStyle=accent;g.lineWidth=2;
+ if(floor){for(let i=0;i<=512;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,512);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(512,i);g.stroke();}}
+ g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
+}
+const wallTexture=surfaceTexture('#777b89','#c4c9d2');
+const floorTexture=surfaceTexture('#343744','#858b9b',true);
+const mat = (color, roughness=.8, metalness=0) => {
+ const m=new THREE.MeshStandardMaterial({color,roughness,metalness});
+ if(color===0x777b8a)m.map=wallTexture;
+ if(color===0x343744)m.map=floorTexture;
+ return m;
+};
 const wall = mat(0x777b8a), floorMat = mat(0x343744), dark = mat(0x171b2b), trim = mat(0x9da4b6);
 function cube(x,y,z,w,h,d,m, parent=scene) {
   const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); o.castShadow=true; o.receiveShadow=true; parent.add(o); return o;
@@ -43,6 +62,24 @@ cube(-7,2.1,-38,.4,4.2,42,wall); cube(7,2.1,-38,.4,4.2,42,wall);
 cube(0,4.2,-38,14,.3,42,dark);
 for(let z=-20;z>-58;z-=7){ cube(-6.75,2,z,.2,3.7,1.8,trim); cube(6.75,2,z,.2,3.7,1.8,trim); light(0,3.8,z,0xffdca0,1.1,9); }
 for(let z=-25;z>-55;z-=10){ cube(-6.78,1.7,z, .12,2.8,2.4,mat(0x26344a)); cube(6.78,1.7,z,.12,2.8,2.4,mat(0x26344a)); }
+
+// Detailed school corridor: classroom doors, glass panels, wall lights and ceiling panels.
+const wood=mat(0x342b31,.62), metal=mat(0x9ca8b8,.32,.72);
+for(let z=-24;z>-53;z-=9){
+ for(const side of [-1,1]){
+  cube(side*6.72,1.55,z,.16,3.05,2.25,wood);
+  cube(side*6.61,1.7,z-.68,.08,1.8,.72,new THREE.MeshStandardMaterial({color:0x9bc7df,roughness:.16,metalness:.25,transparent:true,opacity:.32}));
+  cube(side*6.59,1.55,z+.72,.07,.12,.12,metal);
+  const lamp=new THREE.PointLight(0xffd5a0,1.0,5);lamp.position.set(side*6.1,2.7,z-1.4);scene.add(lamp);
+  cube(side*6.35,1.25,z-3.1,.55,2.5,1.1,mat(0x3c4658,.42,.45));
+ }
+ cube(0,4,z,2.8,.12,3.8,mat(0x252b39,.35,.3));
+}
+const dustGeo=new THREE.BufferGeometry(), dust=[];
+for(let i=0;i<220;i++)dust.push((Math.random()-.5)*12,Math.random()*3.5+.2,-18-Math.random()*48);
+dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dust,3));
+const dustPoints=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xd9e6ff,size:.035,transparent:true,opacity:.42}));
+scene.add(dustPoints);
 
 // Stairwell and second floor landing
 cube(0,2,-59,14,.4,12,floorMat); cube(0,4.2,-59,14,.3,12,dark);
