@@ -178,17 +178,24 @@ function interact(){
 }
 document.querySelector('#interact').addEventListener('click',interact);
 function beginGame(ev){
- ev?.preventDefault?.(); ev?.stopPropagation?.();
+ if(state.started) return;
+ ev?.preventDefault?.();
+ ev?.stopPropagation?.();
  state.started=true;
  const startScreen=document.getElementById('start');
- if(startScreen){startScreen.style.display='none';startScreen.setAttribute('aria-hidden','true');}
+ if(startScreen){
+   startScreen.style.display='none';
+   startScreen.setAttribute('aria-hidden','true');
+   startScreen.style.pointerEvents='none';
+ }
+ camera.position.set(0,1.7,12);
  updateObjective();
 }
 const startButton=document.getElementById('startBtn');
 if(startButton){
+ startButton.disabled=false;
+ startButton.addEventListener('pointerdown',beginGame,{passive:false});
  startButton.addEventListener('click',beginGame);
- startButton.addEventListener('pointerup',e=>{if(e.pointerType==='touch')beginGame(e);});
- startButton.addEventListener('touchend',beginGame,{passive:false});
 }
 document.querySelector('#run').addEventListener('touchstart',e=>{e.preventDefault();state.running=true;});
 document.querySelector('#run').addEventListener('touchend',()=>state.running=false);
