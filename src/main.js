@@ -17,6 +17,43 @@ renderer.toneMappingExposure=1.05;
 document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc8d8f0,0x35303a,1.35));
 const sun=new THREE.DirectionalLight(0xffe3b5,1.6);sun.position.set(-5,12,8);sun.castShadow=true;scene.add(sun);
+const textureLoader = new THREE.TextureLoader();
+function materialTexture(name, repeatX=2, repeatY=2){
+ const texture=textureLoader.load(`/textures/${name}.jpg`,()=>console.info(`[آخرین زنگ] بافت بارگذاری شد: ${name}`),undefined,error=>console.warn(`[آخرین زنگ] بارگذاری بافت ناموفق بود: ${name}`,error));
+ texture.colorSpace=THREE.SRGBColorSpace;
+ texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+ texture.repeat.set(repeatX,repeatY);
+ texture.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+ return texture;
+}
+const mats={
+ wall:new THREE.MeshStandardMaterial({map:materialTexture('plaster',3,2),color:0xffffff,roughness:.94}),
+ floor:new THREE.MeshStandardMaterial({map:materialTexture('terrazzo',5,5),color:0xffffff,roughness:.86}),
+ dark:new THREE.MeshStandardMaterial({map:materialTexture('ceiling',4,4),color:0xffffff,roughness:.9}),
+ wood:new THREE.MeshStandardMaterial({map:materialTexture('oak',2,2),color:0xffffff,roughness:.78}),
+ door:new THREE.MeshStandardMaterial({map:materialTexture('dark_wood',2,2),color:0xffffff,roughness:.82}),
+ gold:new THREE.MeshStandardMaterial({map:materialTexture('metal',1,1),color:0xd9aa4d,metalness:.45,roughness:.35}),
+ blue:new THREE.MeshStandardMaterial({map:materialTexture('paint_blue',2,2),color:0xffffff,roughness:.7}),
+ white:new THREE.MeshStandardMaterial({map:materialTexture('tile',2,2),color:0xffffff,roughness:.82}),
+};port * as THREE from 'three';
+import './style.css';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x182431);
+scene.fog = new THREE.Fog(0x182431, 14, 42);
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, .1, 80);
+camera.rotation.order='YXZ';
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc8d8f0,0x35303a,1.35));
+const sun=new THREE.DirectionalLight(0xffe3b5,1.6);sun.position.set(-5,12,8);sun.castShadow=true;scene.add(sun);
 const mats={
  wall:new THREE.MeshStandardMaterial({color:0xb8b8b0,roughness:.9}),
  floor:new THREE.MeshStandardMaterial({color:0x777b80,roughness:.85}),
