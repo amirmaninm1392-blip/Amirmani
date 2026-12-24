@@ -1,5 +1,6 @@
 {
-  "appId": "com.emamjavad.midnight",
-  "appName": "مدرسه امام جواد",
-  "webDir": "dist"
+  "appId": "com.lastbell.game",
+  "appName": "آخرین زنگ",
+  "webDir": "dist",
+  "bundledWebRuntime": false
 }
