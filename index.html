@@ -4,18 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#070914" />
-  <title>مدرسه امام جواد | مأموریت نیمه‌شب</title>
+  <title>مدرسه امام جواد</title>
 </head>
 <body>
   <div id="hud">
-    <div id="brand">مدرسه امام جواد <small>مأموریت نیمه‌شب</small></div>
+    <div id="brand">مدرسه امام جواد</div>
     <div id="objective">به مدرسه نزدیک شو و وارد شو.</div>
     <div id="hint">حرکت: جوی‌استیک · نگاه: کشیدن سمت راست · تعامل: دکمه E</div>
   </div>
   <div id="crosshair">+</div>
   <div id="joystick"><div id="stick"></div></div>
   <div id="buttons"><button id="flashlight">چراغ‌قوه روشن</button><button id="run">بدو</button><button id="interact">E</button></div>
-  <div id="start"><div class="panel"><h1>مأموریت نیمه‌شب</h1><p>وارد مدرسه شو، به طبقه دوم برو و کلاس پویش ۳ را پیدا کن.</p><button id="startBtn">شروع بازی</button></div></div>
+  <div id="start">
+    <div class="panel">
+      <div class="cover-art" aria-label="نمای ورودی مدرسه امام جواد">
+        <svg viewBox="0 0 720 360" role="img" aria-label="ورودی مدرسه امام جواد">
+          <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b9c9d9"/><stop offset="1" stop-color="#667a83"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#1599a5"/><stop offset="1" stop-color="#075b68"/></linearGradient></defs>
+          <rect width="720" height="360" fill="url(#sky)"/><rect y="250" width="720" height="110" fill="#343a3b"/>
+          <path d="M0 130 L720 105 L720 285 L0 285Z" fill="url(#wall)"/><path d="M355 80 L720 65 L720 140 L355 155Z" fill="#b68e70"/>
+          <rect x="500" y="150" width="150" height="132" fill="#07808c"/><rect x="545" y="165" width="74" height="117" fill="#d79b28"/>
+          <rect x="110" y="115" width="245" height="67" rx="3" fill="#0877a4" stroke="#d7e5df" stroke-width="4"/>
+          <text x="232" y="155" text-anchor="middle" fill="#fff" font-size="27" font-family="Tahoma">مدرسه امام جواد</text>
+          <rect x="0" y="260" width="720" height="9" fill="#b8b7a7"/>
+          <rect x="310" y="175" width="155" height="110" fill="#0b4148" stroke="#d4ddd4" stroke-width="7"/>
+          <path d="M387 175V285 M310 225H465 M322 175V285 M453 175V285" stroke="#d7e0d9" stroke-width="4"/>
+          <path d="M0 285H720" stroke="#e1d8c5" stroke-width="5"/>
+          <circle cx="70" cy="90" r="68" fill="#35583d"/><circle cx="105" cy="85" r="48" fill="#426647"/>
+        </svg>
+      </div>
+      <h1>مدرسه امام جواد</h1>
+      <p>به مدرسه وارد شو، از پله‌ها بالا برو و کلاس پویش ۳ را پیدا کن.</p>
+      <button id="startBtn" type="button">شروع بازی</button>
+      <div id="startError" role="status"></div>
+    </div>
+  </div>
   <div id="toast"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
