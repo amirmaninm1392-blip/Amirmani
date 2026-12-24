@@ -177,7 +177,19 @@ function interact(){
  updateObjective();
 }
 document.querySelector('#interact').addEventListener('click',interact);
-document.querySelector('#startBtn').addEventListener('click',()=>{state.started=true;document.querySelector('#start').style.display='none';updateObjective();});
+function beginGame(ev){
+ ev?.preventDefault?.(); ev?.stopPropagation?.();
+ state.started=true;
+ const startScreen=document.getElementById('start');
+ if(startScreen){startScreen.style.display='none';startScreen.setAttribute('aria-hidden','true');}
+ updateObjective();
+}
+const startButton=document.getElementById('startBtn');
+if(startButton){
+ startButton.addEventListener('click',beginGame);
+ startButton.addEventListener('pointerup',e=>{if(e.pointerType==='touch')beginGame(e);});
+ startButton.addEventListener('touchend',beginGame,{passive:false});
+}
 document.querySelector('#run').addEventListener('touchstart',e=>{e.preventDefault();state.running=true;});
 document.querySelector('#run').addEventListener('touchend',()=>state.running=false);
 document.querySelector('#run').addEventListener('mousedown',()=>state.running=true);
