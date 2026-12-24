@@ -39,7 +39,7 @@ doorOn(-1,-3);doorOn(-1,-11);doorOn(1,-5);doorOn(1,-15);
 for(let z=3;z>-28;z-=8){box(-7.72,1.2,z,.12,2.4,.15,mats.white);box(7.72,1.2,z,.12,2.4,.15,mats.white);}
 point(0,2.7,-8);point(0,2.7,-20);
 // Classroom at the far end, with desks and a backpack.
-box(0,1.5,-29,16,3, .3,mats.wall);box(0,-.05,-31,16,.2,9,mats.floor);box(0,3.2,-31,16,.2,9,mats.dark);
+box(-5,1.5,-29,6,3,.3,mats.wall);box(5,1.5,-29,6,3,.3,mats.wall);box(0,-.05,-31,16,.2,9,mats.floor);box(0,3.2,-31,16,.2,9,mats.dark);
 for(let x=-5;x<=5;x+=3){for(let z=-29;z>=-33;z-=2){box(x,.8,z,1.3,.12,.8,mats.wood);box(x,.4,z, .1,.8,.1,mats.dark);}}
 box(-.2,1.2,-31.6,1.1,.9,.45,mats.blue); // school bag
 const bag=box(-.2,1.15,-31.6,.75,.9,.42,new THREE.MeshStandardMaterial({color:0x244d75,roughness:.8}));
@@ -53,8 +53,8 @@ const key= new THREE.Group();scene.add(key);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.055,8,18),mats.gold);ring.rotation.x=Math.PI/2;key.add(ring);
 const shaft=box(0,0,0,.12,.65,.1,mats.gold,key);shaft.position.y=-.3;
 key.position.set(13.5,1.1,-13);key.visible=false;
-const exitDoor=box(0,1.35,-26.8,2.6,2.7,.18,mats.wood);
-box(0,2.85,-26.8,3,.18,.35,mats.gold);
+const exitDoor=box(14,1.35,-24.6,2.6,2.7,.18,mats.wood);
+box(14,2.85,-24.6,3,.18,.35,mats.gold);
 point(13.5,2,-13,0xffd36b,2.2,8);
 
 // First-person player and simple collision against hallway boundaries.
@@ -76,7 +76,7 @@ function interact(){
    setTimeout(()=>{camera.position.set(14,1.65,-13);player.x=14;player.z=-13;player.yaw=0;state.yaw=0;key.visible=true;message('چشم باز کردی؛ در نمازخانه‌ای! کلید را پیدا کن.');state.stage=2;updateTask();},1700);
  }else if(state.stage===2 && Math.hypot(x-13.5,z+13)<2.4){
    key.visible=false;state.stage=3;message('کلید را برداشتی! حالا به خروجی برو.');updateTask();
- }else if(state.stage===3 && z> -1 && z<2 && Math.abs(x)<2.5){
+ }else if(state.stage===3 && z< -22 && Math.abs(x-14)<2.5){
    state.stage=4;updateTask();document.getElementById('ending').style.display='grid';
  }else message('به آن نزدیک‌تر شو و دوباره تعامل را بزن.');
 }
@@ -101,9 +101,9 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-
   const dx=Math.sin(player.yaw)*f+Math.cos(player.yaw)*s,dz=-Math.cos(player.yaw)*f+Math.sin(player.yaw)*s;
   let nx=player.x+dx,nz=player.z+dz;
   if(state.stage===2||state.stage===3){nx=THREE.MathUtils.clamp(nx,10.5,17.5);nz=THREE.MathUtils.clamp(nz,-24, -2);}
-  else {nx=THREE.MathUtils.clamp(nx,-6.8,6.8);nz=THREE.MathUtils.clamp(nz,-25,9);}
+  else {nx=THREE.MathUtils.clamp(nx,-6.8,6.8);nz=THREE.MathUtils.clamp(nz,-34,9);}
   // Enter classroom through the opening at its near side.
-  if(state.stage===0&&nz< -26.5&&Math.abs(nx)>1.5)nz=player.z;
+  if(state.stage===0&&nz< -28&&Math.abs(nx)>1.5)nz=player.z;
   player.x=nx;player.z=nz;camera.position.set(nx,1.65,nz);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
  }
  key.rotation.y=now*.0018;renderer.render(scene,camera);
