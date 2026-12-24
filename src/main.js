@@ -27,7 +27,7 @@ moon.position.set(-8, 15, 5); moon.castShadow=true; moon.shadow.mapSize.set(2048
 function surfaceTexture(base, accent, floor=false) {
  const c=document.createElement('canvas'); c.width=1024; c.height=1024;
  const g=c.getContext('2d'); g.fillStyle=base; g.fillRect(0,0,1024,1024);
- for(let i=0;i<26000;i++){g.globalAlpha=.025+Math.random()*.06;g.fillStyle=Math.random()>.5?accent:'#000';g.fillRect(Math.random()*1024,Math.random()*512,1+Math.random()*3,1+Math.random()*3);}
+ for(let i=0;i<26000;i++){g.globalAlpha=.025+Math.random()*.06;g.fillStyle=Math.random()>.5?accent:'#000';g.fillRect(Math.random()*1024,Math.random()*1024,1+Math.random()*3,1+Math.random()*3);}
  g.globalAlpha=.18;g.strokeStyle=accent;g.lineWidth=2;
  if(floor){for(let i=0;i<=1024;i+=128){g.beginPath();g.moveTo(i,0);g.lineTo(i,1024);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(1024,i);g.stroke();}}
  g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
@@ -151,7 +151,7 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4; const p=new THREE.Mesh(new THREE.Cylin
 const colors=[0xff28d7,0x22ddff,0x7dff55,0xffb52e];
 const beams=[];
 colors.forEach((c,i)=>{const l=new THREE.SpotLight(c,5,20,Math.PI/5,.5,1); l.position.set((i-1.5)*3,6,-80); l.target.position.set(0,0,-83); party.add(l,l.target); beams.push(l);});
-party.visible=false;
+party.position.set(-14,0,5); party.visible=false;
 
 // Decorative stars
 for(let i=0;i<100;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color:0x9baeff})); s.position.set((Math.random()-.5)*70,Math.random()*18+2,-Math.random()*70); scene.add(s);}
@@ -206,7 +206,8 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-
  if(z < -17.9 && z > -19.2 && Math.abs(x)>2.35) z=oldZ;
 
  // The only turn into Poyesh 3 is at the far end of the upper corridor, on the left.
- if(z < -70.8 && z > -85.2 && x < -7.0 && !(z < -85.2)) x=THREE.MathUtils.clamp(x,-20,-7.0);
+ if(x < -7.0 && (z > -70.8 || z < -85.2)) x=-7.0;
+ if(z < -70.8 && z > -85.2 && x < -7.0) x=THREE.MathUtils.clamp(x,-20,-7.0);
  camera.position.x=x; camera.position.z=z;
  // Smoothly follow the full-width ramp; the upper floor stays level at 2.2m.
  let floorY = 2.2 * THREE.MathUtils.clamp((-z - 52.5) / 8.0, 0, 1);
