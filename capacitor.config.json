@@ -1,6 +1,6 @@
 {
-  "appId": "com.lastbell.game",
-  "appName": "آخرین زنگ",
+  "appId": "com.amirmani.shadowofpersia",
+  "appName": "Shadow of Persia",
   "webDir": "dist",
   "bundledWebRuntime": false
 }
