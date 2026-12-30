@@ -21,6 +21,26 @@ jobs:
       - run: npm run build
       - run: npx cap add android
       - run: npx cap sync android
+      - name: Generate Persian app launcher icon
+        run: |
+          python -m pip install pillow
+          python - <<'PY'
+          from PIL import Image, ImageDraw
+          import os, math
+          sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}
+          for folder,size in sizes.items():
+              out=f"android/app/src/main/res/{folder}"
+              os.makedirs(out,exist_ok=True)
+              im=Image.new("RGBA",(size,size),(16,14,19,255)); d=ImageDraw.Draw(im)
+              m=size*.055; d.rounded_rectangle((m,m,size-m,size-m),radius=size*.20,outline=(210,169,102),width=max(1,size//42))
+              cx=size/2
+              d.arc((size*.20,size*.12,size*.80,size*.80),180,360,fill=(218,177,108),width=max(2,size//18))
+              d.line((size*.29,size*.73,size*.71,size*.73),fill=(218,177,108),width=max(2,size//20))
+              d.polygon([(cx,size*.30),(size*.57,size*.48),(cx,size*.68),(size*.43,size*.48)],fill=(232,194,127))
+              d.line((size*.35,size*.66,size*.66,size*.34),fill=(248,224,177),width=max(2,size//22))
+              im.save(f"{out}/ic_launcher.png")
+              im.save(f"{out}/ic_launcher_round.png")
+          PY
       - name: Build debug APK
         working-directory: android
         run: |
@@ -28,7 +48,7 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: shadow-of-persia-debug-apk
+          name: saye-pars-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
